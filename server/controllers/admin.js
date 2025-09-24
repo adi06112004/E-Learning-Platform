@@ -7,16 +7,16 @@ import fs from "fs";
 import { User } from "../models/User.js";
 
 export const createCourse = TryCatch(async (req, res) => {
-  const { title, description, category, createdBy, duration, price } = req.body;
+  const { title, description, category, createdBy, duration, price, image } = req.body;
 
-  const image = req.file;
+  // const image = req.file;
 
   await Courses.create({
     title,
     description,
     category,
     createdBy,
-    image: image?.path,
+    image: image,
     duration,
     price,
   });

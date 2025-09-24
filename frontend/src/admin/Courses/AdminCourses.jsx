@@ -32,15 +32,17 @@ const AdminCourses = ({ user }) => {
   const [btnLoading, setBtnLoading] = useState(false);
 
   const changeImageHandler = (e) => {
-    const file = e.target.files[0];
-    const reader = new FileReader();
+    // const file = e.target.files[0];
+    // const reader = new FileReader();
 
-    reader.readAsDataURL(file);
+    // reader.readAsDataURL(file);
 
-    reader.onloadend = () => {
-      setImagePrev(reader.result);
-      setImage(file);
-    };
+    // reader.onloadend = () => {
+    //   setImagePrev(reader.result);
+    //   setImage(file);
+    // };
+    setImage(e.target.value);
+    setImagePrev(e.target.value);
   };
 
   const { courses, fetchCourses } = CourseData();
@@ -57,7 +59,7 @@ const AdminCourses = ({ user }) => {
     myForm.append("price", price);
     myForm.append("createdBy", createdBy);
     myForm.append("duration", duration);
-    myForm.append("file", image);
+    myForm.append("image", image);
 
     try {
       const { data } = await axios.post(`${server}/api/course/new`, myForm, {
@@ -155,8 +157,10 @@ const AdminCourses = ({ user }) => {
                   required
                 />
 
-                <input type="file" required onChange={changeImageHandler} />
-                {imagePrev && <img src={imagePrev} alt="" width={300} />}
+                {/* <input type="file" required onChange={changeImageHandler} />
+                {imagePrev && <img src={imagePrev} alt="" width={300} />} */}
+                <label>Image Link</label>
+                <input type="text" value={image} onChange={changeImageHandler}/>
 
                 <button
                   type="submit"

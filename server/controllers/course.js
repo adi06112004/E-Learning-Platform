@@ -1,4 +1,4 @@
-import { instance } from "../index.js";
+// import { instance } from "../index.js";
 import TryCatch from "../middlewares/TryCatch.js";
 import { Courses } from "../models/Courses.js";
 import { Lecture } from "../models/Lecture.js";
@@ -66,27 +66,32 @@ export const getMyCourses = TryCatch(async (req, res) => {
 
 export const checkout = TryCatch(async (req, res) => {
   const user = await User.findById(req.user._id);
-
   const course = await Courses.findById(req.params.id);
 
-  if (user.subscription.includes(course._id)) {
-    return res.status(400).json({
-      message: "You already have this course",
-    });
+  if (!course) {
+    return res.status(404).json({ message: "Course not found" });
   }
 
-  const options = {
-    amount: Number(course.price * 100),
-    currency: "INR",
-  };
+  if (user.subscription.includes(course._id)) {
+    return res.status(400).json({ message: "You already have this course" });
+  }
 
-  const order = await instance.orders.create(options);
+  // Directly enroll user
+  user.subscription.push(course._id);
+  await Progress.create({
+    course: course._id,
+    completedLectures: [],
+    user: req.user._id,
+  });
 
-  res.status(201).json({
-    order,
+  await user.save();
+
+  res.status(200).json({
+    message: "Course enrolled successfully",
     course,
   });
 });
+
 
 export const paymentVerification = TryCatch(async (req, res) => {
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
